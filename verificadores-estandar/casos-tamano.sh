@@ -195,6 +195,20 @@ else
   falla_uno 'diff-avisa-exit0: debia salir 0 con aviso'
 fi
 
+# --- registro: ya no se admite (archivo > techo + evasión) -----------------
+repo "$TMP/registro-prohibido"
+mkdir -p "$TMP/registro-prohibido/.alma"
+llenar "$TMP/registro-prohibido/a.sh" 900
+printf '%s\n' '850 a.sh' 'registro: a.sh' >"$TMP/registro-prohibido/.alma/techos-tamano"
+git -C "$TMP/registro-prohibido" add .
+git -C "$TMP/registro-prohibido" commit -qm 'base con registro'
+BASE="$(git -C "$TMP/registro-prohibido" rev-parse HEAD)"
+if ! BASE_SHA="$BASE" correr "$TMP/registro-prohibido" >/dev/null 2>&1; then
+  ok_uno 'registro-ya-no-se-admite'
+else
+  falla_uno 'registro-ya-no-se-admite: debia fallar'
+fi
+
 echo
 if [ "$fallos" -gt 0 ]; then
   echo "casos-tamano: $fallos FALLA(S) / $ok ok"

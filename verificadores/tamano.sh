@@ -79,7 +79,7 @@ if [ "$MODO_INIT" -eq 1 ]; then
   mkdir -p .alma
   {
     echo "# Techos de tamano (lineas). Generado por verificadores/tamano.sh --init."
-    echo "# Formato: <techo> <ruta>   |   registro: <ruta>   |   # comentario"
+    echo "# Formato: <techo> <ruta>   |   # comentario"
     git ls-files | while IFS= read -r f; do
       exento_ext "$f" && continue
       [ -f "$f" ] || continue
@@ -95,27 +95,22 @@ if [ "$MODO_INIT" -eq 1 ]; then
 fi
 
 # parsear_techos ARCHIVO OUT_FILE
-# Escribe lineas T|n|ruta o R|ruta. Exit: 0 ok, 1 ausente, 2 no parsea (mensaje en stderr).
+# Escribe lineas T|n|ruta. Exit: 0 ok, 1 ausente, 2 no parsea (mensaje en stderr).
 parsear_techos() {
   local archivo="$1" out="$2"
   : >"$out"
   if [ ! -f "$archivo" ]; then
     return 1
   fi
-  local linea n rest ruta
+  local linea n rest
   while IFS= read -r linea || [ -n "$linea" ]; do
     linea="${linea%$'\r'}"
     case "$linea" in
       ''|\#*) continue ;;
     esac
-    if printf '%s\n' "$linea" | grep -qE '^registro:[[:space:]]+'; then
-      ruta="$(printf '%s\n' "$linea" | sed -E 's/^registro:[[:space:]]+//')"
-      if [ -z "$ruta" ]; then
-        echo "linea invalida: $linea" >&2
-        return 2
-      fi
-      printf 'R|%s\n' "$ruta" >>"$out"
-      continue
+    if printf '%s\n' "$linea" | grep -qE '^registro:'; then
+      echo "registro: ya no se admite; los registros quedan fuera por extensión" >&2
+      return 2
     fi
     n="${linea%% *}"
     rest="${linea#* }"
@@ -154,11 +149,6 @@ techo_de() {
   # busca T|n|ruta exacta en archivo parseado
   local archivo="$1" ruta="$2"
   awk -F'|' -v r="$ruta" '$1=="T" && $3==r { print $2; exit }' "$archivo"
-}
-
-es_registro() {
-  local ruta="$1"
-  awk -F'|' -v r="$ruta" '$1=="R" && $2==r { found=1; exit } END { exit !found }' "$TMP_ACT" 2>/dev/null
 }
 
 listar_techos() {
@@ -255,9 +245,6 @@ n_techos=0
 
 while IFS= read -r f; do
   exento_ext "$f" && continue
-  if [ -s "$TMP_ACT" ] && es_registro "$f"; then
-    continue
-  fi
   [ -f "$f" ] || continue
   medidos=$((medidos+1))
   n="$(lineas_de "$f")"

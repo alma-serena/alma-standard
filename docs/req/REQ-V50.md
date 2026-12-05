@@ -18,12 +18,14 @@ Hacer privado el estándar en plan gratuito pierde la protección de rama.
 ## Criterio verificable
 
 1. **`verificadores/tamano.sh`** (diseño fijado): `--diff` avisa (hook); sin argumento
-   bloquea (certificación). Lista blanca de exentos por extensión y `registro:`. Archivo
-   de techos `.alma/techos-tamano`. Reglas de trinquete (sin techo > 800 / > 1500; tamaño
-   > techo; techo > tamaño; entrada nueva salvo renombre emparejado; entrada eliminada
-   solo si el archivo no existe o ≤ 800). Base de rango como `verificadores/sesion.sh`.
-   Fuera de git o techos que no parsea → FALLA. `--init` escribe techos si no existen.
-   Casos en `verificadores-estandar/casos-tamano.sh`.
+   bloquea (certificación). Lista blanca de exentos por extensión (los registros quedan
+   fuera por `.md`, `.jsonl`, `.txt`, `.csv`, …; una línea `registro:` en el archivo de
+   techos es FALLA de parseo). Archivo de techos `.alma/techos-tamano`. Reglas de
+   trinquete (sin techo > 800 / > 1500; tamaño > techo; techo > tamaño; entrada nueva
+   salvo renombre emparejado; entrada eliminada solo si el archivo no existe o ≤ 800).
+   Base de rango como `verificadores/sesion.sh`. Fuera de git o techos que no parsea →
+   FALLA. `--init` escribe techos si no existen. Casos en
+   `verificadores-estandar/casos-tamano.sh`.
 2. **Adopción:** `.alma/techos-tamano` versionado con los archivos > 800 del estándar;
    piso verde.
 3. **`verificadores-estandar/coherencia.sh`:** todo `.md` bajo `.agents/rules/` (excepto
