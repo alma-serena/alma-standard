@@ -131,6 +131,23 @@ Qué cambiar en el proyecto:
 Nota Windows: `git` debe estar en el `PATH` del proceso que corre `composer`, para que
 Composer resuelva los repositorios `vcs` y fije `source.type = git`.
 
+## Migración a v0.1.13 (techos de tamaño)
+
+Aparece `verificadores/tamano.sh` en el piso: sin `.alma/techos-tamano`, todo archivo
+medido (lista blanca de exentos por extensión; ver el script) con más de 800 líneas
+**falla** en certificación.
+
+El dueño del proyecto corre a mano, revisa y commitea:
+
+```
+bash verificadores/tamano.sh --init
+```
+
+Eso escribe `.alma/techos-tamano` con los tamaños actuales de los archivos > 800. El
+estándar **no** lo hace por el consumidor. Si el archivo ya existe, `--init` se niega.
+A partir de ahí el techo solo baja: crecer sobre el techo, subir el techo, o borrar el
+archivo dejando archivos grandes, falla.
+
 ## Lo que `alma:upgrade` NO hace
 
 - **No hace push.** El ancla es acto humano.

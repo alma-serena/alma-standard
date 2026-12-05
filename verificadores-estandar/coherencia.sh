@@ -13,6 +13,9 @@ ok()  { echo "  ok    · $*"; }
 # medidas.json: nombre del artefacto que escribe capturar.mjs (no vive en el árbol).
 externos=" proyeccion.json log.jsonl model.py log.py composer.json package.json phpunit.xml .env medidas.json "
 
+# SOLO_INDICE=1 · casos aislados del §6 (casos-coherencia-indice.sh).
+if [ "${SOLO_INDICE:-0}" != "1" ]; then
+
 echo "== 1 · referencias cruzadas resuelven a la RUTA citada =="
 # H-CIS-4: antes se resolvia por basename, asi que una ruta rota pasaba si existia
 # cualquier archivo con ese nombre en otro sitio. Ahora se resuelve la ruta real,
@@ -105,6 +108,53 @@ fi
 echo "== 5 · CHANGELOG al dia =="
 if [ -f CHANGELOG.md ]; then ok "CHANGELOG presente"
 else err "falta CHANGELOG.md — SAD-08 lo exige: un cambio sin origen registrado no entra"; fi
+
+fi # SOLO_INDICE
+
+echo "== 6 · indice de reglas en .agents/rules/README.md =="
+# Todo .md bajo .agents/rules/ (recursivo, excepto el propio README) debe aparecer
+# mencionado en el README, y todo .md de reglas que el README nombre debe existir.
+# No se edita el README aqui: solo se comprueba. REGLAS_DIR / README_REGLAS permiten
+# casos aislados (verificadores-estandar/casos-coherencia-indice.sh).
+REGLAS_DIR="${REGLAS_DIR:-.agents/rules}"
+README_REGLAS="${README_REGLAS:-$REGLAS_DIR/README.md}"
+if [ ! -d "$REGLAS_DIR" ]; then
+  err "no existe $REGLAS_DIR"
+elif [ ! -f "$README_REGLAS" ]; then
+  err "falta $README_REGLAS"
+else
+  idx_faltan=0
+  idx_rotas=0
+  while IFS= read -r -d '' rf; do
+    rel="${rf#"$REGLAS_DIR"/}"
+    case "$rel" in
+      README.md) continue ;;
+    esac
+    base="$(basename "$rf")"
+    if ! grep -qF "$base" "$README_REGLAS" && ! grep -qF "$rel" "$README_REGLAS"; then
+      err "regla no indexada en $(basename "$README_REGLAS"): $rel"
+      idx_faltan=$((idx_faltan+1))
+    fi
+  done < <(find "$REGLAS_DIR" -type f -name '*.md' -print0 2>/dev/null)
+  # Referencias a .md en el README: deben existir bajo REGLAS_DIR (o ruta citada).
+  while IFS= read -r ref; do
+    [ -z "$ref" ] && continue
+    case "$ref" in
+      README.md|proyecto-*.md|*'<'*) continue ;;  # plantillas / marcadores
+    esac
+    if [ -f "$REGLAS_DIR/$ref" ] || [ -f "$ref" ]; then
+      continue
+    fi
+    if [ -f "$REGLAS_DIR/$(basename "$ref")" ]; then
+      continue
+    fi
+    err "referencia rota en $(basename "$README_REGLAS"): '$ref' no existe"
+    idx_rotas=$((idx_rotas+1))
+  done < <(grep -oE '`[^`]+\.md`' "$README_REGLAS" 2>/dev/null | sed 's/`//g' || true)
+  if [ "$idx_faltan" -eq 0 ] && [ "$idx_rotas" -eq 0 ]; then
+    ok "indice de reglas completo (archivos ↔ README)"
+  fi
+fi
 
 echo
 if [ "$fallos" -gt 0 ]; then echo "coherencia: $fallos FALLA(S)"; exit 1; fi

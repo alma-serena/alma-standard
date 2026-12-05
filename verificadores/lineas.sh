@@ -25,7 +25,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 for f in $(git ls-files); do
   case "$f" in
-    *.sh|.githooks/*|.alma/modo-mision|proyecto-*.md) ;;
+    *.sh|.githooks/*|.alma/modo-mision|.alma/techos-tamano|proyecto-*.md) ;;
     *) continue ;;
   esac
   if git show ":$f" 2>/dev/null | grep -qU "$(printf '\r')"; then

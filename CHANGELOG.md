@@ -2,13 +2,24 @@
 
 Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 
+Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
+lleva **migración: sí** en la columna «Por qué».
+
+## v0.1.13 — (sin tag aún)
+
+PR de V-50. Tag y release: acto posterior de Nico.
+
+| | Qué | Por qué |
+|---|---|---|
+| **V-50** | `verificadores/tamano.sh` (techo que solo baja; `--diff` avisa / sin arg bloquea; `--init`; `.alma/techos-tamano`), piso en `.github/workflows/certificacion.yml` y hook; índice de reglas en `verificadores-estandar/coherencia.sh` §6; casos `verificadores-estandar/casos-tamano.sh` y `verificadores-estandar/casos-coherencia-indice.sh`; excepción «repositorio público» en `RAIZ-DE-CONFIANZA.md` | REQ-V50 · MIS-1751 · Decisión Nico 2026-12-05 · **migración: sí** |
+
 ## v0.1.12 — 2026-11-26
 
 Primer tag después de `v0.1.11`. Incluye [#26](https://github.com/alma-serena/alma-standard/pull/26) (MIS-971, MIS-983) y [#27](https://github.com/alma-serena/alma-standard/pull/27) (V-49).
 
 | | Qué | Por qué |
 |---|---|---|
-| **V-49** | Ancla de la base de interfaz: regla en `.agents/rules/diseno.md` (§1, §4 E.4 dos modos de tema, §9 filas 7/11/13/14/15), anexo `.agents/rules/anexos/laravel.md` (`vcs` + versión exacta, `path` prohibido, flujo de cambio de versión y desarrollo con `dev-<rama>`), `verificadores/catalogo.sh` (comprobaciones 7, 11 adaptada a `@media dark` y `[data-tema="claro"]`, 13, 14, 15 con `php -r`), casos en `verificadores-estandar/casos.sh` y migración a v0.1.12 en `ALMA-UPGRADE.md` | REQ-V49 · Decisión Nico 2026-11-25; incidente MIS-1165 (la base servida por `path` sin merge) |
+| **V-49** | Ancla de la base de interfaz: regla en `.agents/rules/diseno.md` (§1, §4 E.4 dos modos de tema, §9 filas 7/11/13/14/15), anexo `.agents/rules/anexos/laravel.md` (`vcs` + versión exacta, `path` prohibido, flujo de cambio de versión y desarrollo con `dev-<rama>`), `verificadores/catalogo.sh` (comprobaciones 7, 11 adaptada a `@media dark` y `[data-tema="claro"]`, 13, 14, 15 con `php -r`), casos en `verificadores-estandar/casos.sh` y migración a v0.1.12 en `ALMA-UPGRADE.md` | REQ-V49 · Decisión Nico 2026-11-25; incidente MIS-1165 (la base servida por `path` sin merge) · **migración: sí** |
 | **MIS-971** | Herramienta versionada `herramientas/capturas/`: Playwright captura 1440/390 × claro/oscuro, archivo de medidas (desborde, contraste WCAG, clic menores de 24 px), fixtures de prueba y README. `proyecto-estandar.md` declara `herramientas/` en el andamiaje. `verificadores-estandar/coherencia.sh` excluye node_modules/vendor al barrer referencias | Consola 2.3.3: agentes que tocan interfaz se revisan con capturas; MIS-753 dejó scripts sueltos en TEMP sin versionar |
 | **MIS-983** | `sha256sum`/`shasum` de `verificadores/mapa.sh`, `verificadores-estandar/casos-mapa.sh` y `verificadores-estandar/manifest.sh` leen `</dev/null`; caso `verde-prod-stdin-cerrado` corre el mapa con stdin cerrado | El CI local lanza bash sin descriptor de entrada válido: `sha256sum` fallaba con «Bad file descriptor», el hash salía vacío y `verde-prod` daba rojo |
 
@@ -18,7 +29,7 @@ Primer tag después de `v0.1.10`. Incluye [#23](https://github.com/alma-serena/a
 
 | | Qué | Por qué |
 |---|---|---|
-| **V-48** | Artefacto obligatorio mapa de pantallas y flujos: plantilla del mapa en plantillas/, `verificadores/mapa.sh` (modo `--esp` y modo producto), campos `mapa:` / `mapa-origen:` y `pantallas:` en la misión. `verificadores/catalogo.sh` invoca el modo producto. Con `mapa: pendiente` no hay `conforme`. Ajustes tras el primer mapa real (ESP-005 / MIS-349): mermaid mixto (nodo con/sin `["nombre"]` en la misma arista), `Interfaz` también en celda de tabla, nota Windows LF/`git show`, detección CRLF en el script, casos verde/rojo; guardia CRLF en una línea; Interfaz sin distinguir mayúsculas | Decisión Nico 2026-10-02 (A7) confirmada 2026-11-16 (A + c). ESP-007 aceptada sin mapa; WorldWeaver mapa ACEPTADO. REQ-V48 |
+| **V-48** | Artefacto obligatorio mapa de pantallas y flujos: plantilla del mapa en plantillas/, `verificadores/mapa.sh` (modo `--esp` y modo producto), campos `mapa:` / `mapa-origen:` y `pantallas:` en la misión. `verificadores/catalogo.sh` invoca el modo producto. Con `mapa: pendiente` no hay `conforme`. Ajustes tras el primer mapa real (ESP-005 / MIS-349): mermaid mixto (nodo con/sin `["nombre"]` en la misma arista), `Interfaz` también en celda de tabla, nota Windows LF/`git show`, detección CRLF en el script, casos verde/rojo; guardia CRLF en una línea; Interfaz sin distinguir mayúsculas | Decisión Nico 2026-10-02 (A7) confirmada 2026-11-16 (A + c). ESP-007 aceptada sin mapa; WorldWeaver mapa ACEPTADO. REQ-V48 · **migración: sí** |
 | **V-47** | `verificadores/andamiaje.sh` y `verificadores/catalogo.sh` leen la ruta del manifest con `sed -E 's/^[0-9a-f]{64} [ *]//'`: aceptan el separador de texto (`  `) y el binario (` *`). Ya no colapsan espacios dentro de la ruta | Un manifest regenerado en Git Bash usa ` *`; con él `andamiaje` daba 8 FALLAS falsas (rutas con `*` delante) y `catalogo` derivaba mal. `sha256sum -c` (hook) ya aceptaba los dos. Medido sobre el árbol de `695e0fd` |
 | **V-46** | Antes de un tag que cambie el workflow guardia-main.yml: prueba positiva en guardia-prueba (PR mergeado verde sin issue + push directo rojo con issue). Los dos run IDs van al CHANGELOG de esa versión. Sin eso no se etiqueta | v0.1.10 publicó la guardia; la prueba que demuestra que la alarma se entrega llegó después del texto de esa versión y no se reescribe |
 

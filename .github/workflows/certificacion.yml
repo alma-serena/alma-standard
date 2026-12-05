@@ -51,6 +51,15 @@ jobs:
       - name: Piso · catalogo de interfaz
         run: bash ./verificadores/catalogo.sh
 
+      - name: Piso · techos de tamano
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash ./verificadores/tamano.sh
+
       - name: Piso · URLs de sesion en mensajes
         env:
           EVENT: ${{ github.event_name }}
@@ -125,7 +134,8 @@ jobs:
       - name: Veredicto — acotado a lo que este job realmente verifico
         run: |
           echo "Verde significa DOS cosas, y solo dos:"
-          echo "  1. El piso paso: puente @AGENTS.md, fin de linea, secretos, catalogo, mensajes."
+          echo "  1. El piso paso: puente @AGENTS.md, fin de linea, secretos, catalogo,"
+          echo "     techos de tamano, mensajes."
           echo "  2. El proyecto corrio lo que EL MISMO declaro en 'tests:' —o declaro"
           echo "     una excepcion vigente, y entonces el paso anterior lo dijo."
           echo
