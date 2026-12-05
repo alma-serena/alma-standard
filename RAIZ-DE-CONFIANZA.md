@@ -195,6 +195,16 @@ dentro de un año alguien lea la insignia verde y crea que dice más de lo que d
 | `alma-standard` | GitHub Actions, repo **público** | CI de segundos —checksums y coherencia de markdown—, sin cuota en público; y SAD-05 exige que el estándar sea alcanzable por tag remoto. La publicación ya está autorizada por SAD-00 |
 | Repos con suite pesada | por decidir | La cuota de Actions en privado es finita y las suites de Laravel la consumen. Alternativa candidata: el GitLab propio — **pendiente de verificar en qué máquina corre**. Si está en el mismo equipo que los agentes, no sirve como nivel 2 |
 
+> **Excepción declarada — repositorio público (`alma-standard`).**
+> · **Qué:** el repositorio del estándar permanece **público**.
+> · **Por qué:** contiene solo reglas y verificadores (sin secretos de producto). En
+>   cuenta personal con plan gratuito, un repo **privado** pierde la protección de
+>   rama (403); hacerlo privado para «ocultarlo» sacrifica la raíz de confianza.
+> · **Qué lo compensa:** el contenido es normativo y reproducible; SAD-05 exige tag
+>   remoto alcanzable; la protección de rama sobre `main` (comprobación `certificacion`
+>   requerida + PR obligatorio) está disponible precisamente porque es público.
+> · **Cuándo se revisa:** 2027-06-30.
+
 > **Comprobado el 2026-09-03: `192.168.1.101` no responde.** Da igual en qué máquina
 > corra: un certificador que no está en pie no certifica nada. La opción del GitLab
 > propio queda **descartada por disponibilidad**, no por arquitectura — si algún día

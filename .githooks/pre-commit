@@ -131,6 +131,14 @@ if [ -f verificadores/catalogo.sh ]; then
   fi
 fi
 
+# --- 5b · techos de tamano (AVISA, no bloquea en n1) -----------------------
+if [ -f verificadores/tamano.sh ]; then
+  if ! bash verificadores/tamano.sh --diff; then
+    aviso "aviso: techos de tamano no pasan. NO detiene este commit;"
+    aviso "       el job de certificacion si lo hara. Conviene arreglarlo ahora."
+  fi
+fi
+
 # --- veredicto ---------------------------------------------------------------
 # D-C46 · se enumera lo comprobado Y lo que quedo sin comprobar. "Sin descuidos"
 # a secas se lee como "todo bien", y el nivel 1 no puede afirmar eso: la mitad de
@@ -146,7 +154,7 @@ fi
 
 echo "[OPS-07 n1] comprobado aqui: integridad y completitud verbatim, puente, fin de linea,"
 echo "            identidad del ejecutor, modo de mision,"
-echo "            barrido de secretos sobre el DIFF, catalogo (solo aviso)."
+echo "            barrido de secretos sobre el DIFF, catalogo y techos de tamano (solo aviso)."
 
 PROY="$(ls proyecto-*.md 2>/dev/null | head -1 || true)"
 TESTS=""
@@ -154,6 +162,7 @@ TESTS=""
 
 echo "[OPS-07 n1] NO comprobado aqui, y el job 'certificacion' SI lo hara:"
 echo "            . catalogo de interfaz, como bloqueo y no como aviso"
+echo "            . techos de tamano, como bloqueo y no como aviso"
 echo "            . barrido de secretos sobre el ARBOL COMPLETO, no solo el diff"
 echo "              —y el cierre de mision lo corre en local antes de commitear—"
 if [ -z "$PROY" ]; then

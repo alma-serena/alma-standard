@@ -22,7 +22,7 @@ Núcleo: `bash` + coreutils, sin dependencias. Herramienta opcional de capturas 
 ```
 setup:  git config core.hooksPath .githooks
 correr: no aplica
-tests:  bash verificadores-estandar/coherencia.sh && bash verificadores-estandar/casos.sh && bash verificadores-estandar/casos-anexo-php.sh && bash verificadores-estandar/casos-secretos.sh && bash verificadores-estandar/casos-sesion.sh && bash verificadores-estandar/casos-mapa.sh
+tests:  bash verificadores-estandar/coherencia.sh && bash verificadores-estandar/casos.sh && bash verificadores-estandar/casos-anexo-php.sh && bash verificadores-estandar/casos-secretos.sh && bash verificadores-estandar/casos-sesion.sh && bash verificadores-estandar/casos-mapa.sh && bash verificadores-estandar/casos-tamano.sh && bash verificadores-estandar/casos-coherencia-indice.sh
 lint:   no existe
 ```
 
