@@ -7,10 +7,11 @@ lleva **migración: sí** en la columna «Por qué».
 
 ## v0.1.13 — (sin tag aún)
 
-PR de V-50. Tag y release: acto posterior de Nico.
+PR de V-50 y V-51. Tag y release: acto posterior de Nico.
 
 | | Qué | Por qué |
 |---|---|---|
+| **V-51** | `.github/workflows/certificacion.yml`: con anexo PHP activo, el catálogo (piso bloqueante) corre después de `setup-php` + `composer install`; sin anexo, conserva su lugar tras secretos. Casos `verificadores-estandar/casos-certificacion-orden.sh`. `verificadores/catalogo.sh` sin debilitar | REQ-V51 · MIS-1786 · diagnóstico MIS-1759 (catálogo antes de `vendor/` en CI) · Decisión Nico 2026-12-05 · **migración: sí** |
 | **V-50** | `verificadores/tamano.sh` (techo que solo baja; `--diff` avisa / sin arg bloquea; `--init`; `.alma/techos-tamano`), piso en `.github/workflows/certificacion.yml` y hook; índice de reglas en `verificadores-estandar/coherencia.sh` §6; casos `verificadores-estandar/casos-tamano.sh` y `verificadores-estandar/casos-coherencia-indice.sh`; excepción «repositorio público» en `RAIZ-DE-CONFIANZA.md` | REQ-V50 · MIS-1751 · Decisión Nico 2026-12-05 · **migración: sí** |
 
 ## v0.1.12 — 2026-11-26

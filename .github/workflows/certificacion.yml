@@ -48,7 +48,15 @@ jobs:
       - name: Piso · barrido de secretos (regla sin excepcion)
         run: bash ./verificadores/secretos.sh
 
+      # Deteccion temprana del anexo PHP (solo parsea; no necesita PHP instalado).
+      # Decide si el catalogo corre aqui o despues de composer install (V-51).
+      - name: Anexo · runtime PHP (si el proyecto lo declara)
+        id: anexo_php
+        run: bash ./verificadores/anexo-php.sh
+
+      # Sin anexo PHP: el catalogo conserva su lugar en el piso (tras secretos).
       - name: Piso · catalogo de interfaz
+        if: steps.anexo_php.outputs.activar != 'si'
         run: bash ./verificadores/catalogo.sh
 
       - name: Piso · techos de tamano
@@ -60,7 +68,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash ./verificadores/tamano.sh
 
-      - name: Piso · URLs de sesion en mensajes
+      - name: Piso · URLs de sesion
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -69,11 +77,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash ./verificadores/sesion.sh
 
-      # --- ANEXO DE RUNTIME. Solo corre si proyecto-<nombre>.md declara php:. ---
-      - name: Anexo · runtime PHP (si el proyecto lo declara)
-        id: anexo_php
-        run: bash ./verificadores/anexo-php.sh
-
+      # --- ANEXO DE RUNTIME. Solo corre si el parser emitio activar=si. ---
       - name: Anexo · instalar PHP
         if: steps.anexo_php.outputs.activar == 'si'
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -98,6 +102,11 @@ jobs:
         env:
           COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
         run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Con anexo PHP: el catalogo es piso bloqueante, pero tras vendor/ y php en PATH.
+      - name: Piso · catalogo de interfaz
+        if: steps.anexo_php.outputs.activar == 'si'
+        run: bash ./verificadores/catalogo.sh
 
       # --- DoD DEL PROYECTO. La declara el proyecto; el piso no la reemplaza. ---
       - name: DoD declarada en proyecto-<nombre>.md
