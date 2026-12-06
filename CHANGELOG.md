@@ -5,9 +5,9 @@ Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
 lleva **migración: sí** en la columna «Por qué».
 
-## v0.1.14 — (sin tag aún)
+## v0.1.14 — 2026-12-06
 
-PR de MIS-1841. Tag y release: acto posterior de Nico.
+Primer tag después de `v0.1.13`. Incluye [#31](https://github.com/alma-serena/alma-standard/pull/31) (MIS-1841: clave SSH opcional para paquetes privados en `certificacion`).
 
 | | Qué | Por qué |
 |---|---|---|
