@@ -148,6 +148,18 @@ estándar **no** lo hace por el consumidor. Si el archivo ya existe, `--init` se
 A partir de ahí el techo solo baja: crecer sobre el techo, subir el techo, o borrar el
 archivo dejando archivos grandes, falla.
 
+## Migración a v0.1.13 · V-51 (catálogo tras vendor)
+
+El workflow verbatim `.github/workflows/certificacion.yml` cambia de orden: si el
+anexo PHP está activo (`php:` o `composer.json` con `require.php`), el paso del
+catálogo corre **después** de `setup-php` y `composer install`. Sin anexo, el
+catálogo sigue en el piso tras el barrido de secretos.
+
+Los consumidores Laravel con `tokens-base:` bajo `vendor/` **fallaban el piso en
+CI** con el orden anterior (aunque en el PC, con `vendor/` ya instalado, diera
+verde). Al copiar el workflow nuevo con el upgrade, ese falso rojo desaparece.
+No hay campo nuevo que declarar en `proyecto-<nombre>.md`.
+
 ## Lo que `alma:upgrade` NO hace
 
 - **No hace push.** El ancla es acto humano.
