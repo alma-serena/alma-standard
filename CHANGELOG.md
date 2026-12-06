@@ -5,6 +5,14 @@ Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
 lleva **migración: sí** en la columna «Por qué».
 
+## v0.1.14 — (sin tag aún)
+
+PR de MIS-1841. Tag y release: acto posterior de Nico.
+
+| | Qué | Por qué |
+|---|---|---|
+| **MIS-1841** | `.github/workflows/certificacion.yml`: dos pasos opcionales antes de `composer install` (anexo PHP activo y secret `ALMA_DEPLOY_KEY_SSH` no vacío): clave al agente SSH y `github.com` en `known_hosts` con la clave de host publicada, huella ed25519 verificada; sin `ssh-keyscan`. Sin el secret, no corren. Guía en `.agents/rules/anexos/laravel.md` (deploy key de solo lectura, repositorio `vcs` con URL `git@github.com:…`) | Decisión Nico 2026-12-06 (ruta A) · consola: `composer install` fallaba con `alma/ui-laravel` por ruta local y `COMPOSER_AUTH` vacío · MIS-1825 bloqueada por el hook OPS-07 n1 · **migración: sí** |
+
 ## v0.1.13 — (sin tag aún)
 
 PR de V-50 y V-51. Tag y release: acto posterior de Nico.
