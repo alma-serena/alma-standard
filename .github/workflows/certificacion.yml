@@ -96,6 +96,44 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-composer-
 
+      # Clave SSH OPCIONAL (paquetes privados por git@github.com:...). Sin el secreto
+      # ALMA_DEPLOY_KEY_SSH ninguno de los dos pasos siguientes corre. `secrets.*` no
+      # sirve en `if:`: el primer paso lo pasa a env solo para saber si esta vacio.
+      - name: Anexo · clave SSH opcional (¿hay secreto?)
+        id: clave_ssh
+        if: steps.anexo_php.outputs.activar == 'si'
+        env:
+          ALMA_DEPLOY_KEY_SSH: ${{ secrets.ALMA_DEPLOY_KEY_SSH }}
+        run: |
+          if [ -n "$ALMA_DEPLOY_KEY_SSH" ]; then
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Clave al agente SSH (por stdin, nunca a disco) y github.com en known_hosts con
+      # la clave de host PUBLICADA por GitHub, no ssh-keyscan. Huella ed25519 publicada:
+      # SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU (docs.github.com, «GitHub's
+      # SSH key fingerprints»). Se comprueba antes de confiar. Nunca se imprime la clave.
+      - name: Anexo · clave SSH al agente + known_hosts verificado
+        if: steps.anexo_php.outputs.activar == 'si' && steps.clave_ssh.outputs.hay == 'si'
+        env:
+          ALMA_DEPLOY_KEY_SSH: ${{ secrets.ALMA_DEPLOY_KEY_SSH }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          huella="$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')"
+          [ "$huella" = "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU" ] || {
+            echo "FALLA: la huella de github.com en known_hosts no coincide con la publicada."
+            exit 1; }
+          eval "$(ssh-agent -s)" > /dev/null
+          printf '%s\n' "$ALMA_DEPLOY_KEY_SSH" | ssh-add - > /dev/null
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "clave cargada en el agente SSH: $(ssh-add -l | wc -l) identidad(es)"
+
       # COMPOSER_AUTH solo en este paso. Nunca se imprime. Sin set -x.
       - name: Anexo · composer install
         if: steps.anexo_php.outputs.activar == 'si'

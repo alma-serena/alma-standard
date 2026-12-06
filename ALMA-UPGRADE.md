@@ -160,6 +160,22 @@ CI** con el orden anterior (aunque en el PC, con `vendor/` ya instalado, diera
 verde). Al copiar el workflow nuevo con el upgrade, ese falso rojo desaparece.
 No hay campo nuevo que declarar en `proyecto-<nombre>.md`.
 
+## Migración a v0.1.14 (clave SSH opcional en certificación)
+
+El workflow verbatim `.github/workflows/certificacion.yml` cambia: con el anexo PHP
+activo y el secret `ALMA_DEPLOY_KEY_SSH` no vacío, dos pasos nuevos antes de
+`composer install` cargan la clave en el agente SSH y dejan `github.com` en
+`known_hosts` con la clave de host publicada (huella verificada, sin `ssh-keyscan`).
+Es archivo verbatim: `alma:upgrade` lo trae, no se edita a mano.
+
+El secret `ALMA_DEPLOY_KEY_SSH` es **opcional**. Solo lo necesitan los proyectos con
+paquetes privados instalados por git sobre SSH: la clave privada de una **deploy key
+de solo lectura** del repositorio del paquete (sin «Allow write access»). Sin el
+secret los pasos no corren y el workflow se comporta igual que en v0.1.13. No hay
+campo nuevo que declarar en `proyecto-<nombre>.md`. Guía completa en
+[`.agents/rules/anexos/laravel.md`](.agents/rules/anexos/laravel.md), sección
+«Secret opcional `ALMA_DEPLOY_KEY_SSH`».
+
 ## Lo que `alma:upgrade` NO hace
 
 - **No hace push.** El ancla es acto humano.

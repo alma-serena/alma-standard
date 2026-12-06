@@ -164,3 +164,33 @@ El PAT de CI **no es** el del servidor. Fine-grained, un solo repositorio
 (`alma-auth-v2`), permiso Contents: read, vigencia ≤ 90 días. Si el secret no
 está, queda vacío y Composer instala sin auth: lo público sigue; lo privado
 falla con el error de Composer (404 / not found), no con un silencio.
+
+### Secret opcional `ALMA_DEPLOY_KEY_SSH` (paquetes privados por SSH)
+
+Alternativa a `COMPOSER_AUTH` cuando un paquete privado se instala por SSH. Sin el
+secret, el workflow se comporta exactamente igual que sin este apartado.
+
+- **Para qué sirve:** la clave privada de una **deploy key de solo lectura** del
+  repositorio del paquete (p. ej. `alma-serena/alma-ui-laravel`). Debe ser **solo
+  lectura**: no se marca «Allow write access». Una clave por paquete; la pública
+  vive como deploy key del repo del paquete y la privada como secret del proyecto.
+- **Qué hace el workflow:** si el secret existe y el anexo PHP está activo, antes de
+  `composer install` carga la clave en el agente SSH (por stdin, nunca a disco) y
+  deja `github.com` en `known_hosts` con la clave de host publicada por GitHub,
+  comprobando su huella ed25519 (`SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`).
+  No usa `ssh-keyscan`. No imprime la clave.
+- **Cómo declarar el paquete:** como repositorio `vcs` con URL SSH, y versión exacta
+  (la regla de `vcs` + versión exacta y la prohibición de `path` siguen vigentes):
+
+```json
+{
+  "repositories": [
+    { "type": "vcs", "url": "git@github.com:alma-serena/alma-ui-laravel.git" }
+  ],
+  "require": { "alma/ui-laravel": "1.2.3" }
+}
+```
+
+- Con varios paquetes privados por SSH, la clave del secret debe poder leerlos a todos;
+  una deploy key sirve a un solo repositorio, así que ese caso pide otra solución y no
+  esta.
