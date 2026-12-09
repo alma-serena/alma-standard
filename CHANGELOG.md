@@ -5,6 +5,15 @@ Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
 lleva **migración: sí** en la columna «Por qué».
 
+## v0.1.15 — Sin publicar
+
+Experimento, **sin cambio normativo**: no toca `.agents/rules/` ni ESP-006. La enmienda
+de ESP-006 llega solo tras ~5 misiones de interfaz sin falsos positivos.
+
+| | Qué | Por qué |
+|---|---|---|
+| **MIS-2013** | `herramientas/capturas/arbol.mjs`: árbol de accesibilidad por pantalla (`ariaSnapshot` de Playwright) normalizado a texto estable (uuid, fechas, horas, tiempos relativos, hex, números largos, `data-volatil`); cinco reglas que fallan (`control-sin-nombre`, `imagen-sin-alt`, `campo-sin-etiqueta`, `encabezado-salta-nivel`, `main-multiple`); lista de pantallas desde un archivo fijo del consumidor; golden por pantalla con `--pantallas` (declaradas) y `--actualizar` (solo esas); veredicto final `veredicto: pasa\|falla` con conteos y lo no comprobado, salida ≠ 0 si falla. Páginas de prueba en `herramientas/capturas/fixtures/arbol/`, tests en `herramientas/capturas/test/`, README de la herramienta | Decisión Nico 2026-12-05 (paquete «retro-aos-rune-icm», puntos 3.1 y 3.2), confirmada 2026-12-09 · primera de dos misiones (la segunda: la consola lo adopta) · **migración: no** |
+
 ## v0.1.14 — 2026-12-06
 
 Primer tag después de `v0.1.13`. Incluye [#31](https://github.com/alma-serena/alma-standard/pull/31) (MIS-1841: clave SSH opcional para paquetes privados en `certificacion`).

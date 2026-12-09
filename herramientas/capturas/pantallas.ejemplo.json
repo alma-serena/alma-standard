@@ -1,0 +1,7 @@
+{
+  "pantallas": {
+    "inicio": { "ruta": "/" },
+    "proyectos": { "ruta": "/proyectos" },
+    "proyecto-alma": { "ruta": "/proyectos/alma", "ancho": 390, "tema": "oscuro" }
+  }
+}
