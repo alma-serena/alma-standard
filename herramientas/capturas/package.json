@@ -6,7 +6,8 @@
   "description": "Capturas de pantalla y medidas de interfaz para agentes ALMA",
   "scripts": {
     "capturar": "node capturar.mjs",
-    "test": "node --test test/medidas.test.mjs"
+    "test": "node --test test/medidas.test.mjs test/arbol.test.mjs test/golden.test.mjs",
+    "arbol": "node arbol.mjs"
   },
   "engines": {
     "node": ">=20"

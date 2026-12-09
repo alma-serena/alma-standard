@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Datos volátiles</title>
+</head>
+<body>
+  <main>
+    <h1>Misiones</h1>
+    <p id="v-uuid"></p>
+    <p id="v-fecha"></p>
+    <p id="v-hora"></p>
+    <p id="v-relativo"></p>
+    <p id="v-hex"></p>
+    <p id="v-ts"></p>
+    <p>Visitas: <span data-volatil></span></p>
+    <p><a id="v-enlace" href="#">Ver misión</a></p>
+  </main>
+  <script>
+    const r = (n) => Math.floor(Math.random() * n);
+    const hex = (n) => Array.from({ length: n }, () => r(16).toString(16)).join('');
+    const ahora = new Date(Date.now() - r(1e9));
+    document.getElementById('v-uuid').textContent = 'id ' + [hex(8), hex(4), '4' + hex(3), 'a' + hex(3), hex(12)].join('-');
+    document.getElementById('v-fecha').textContent = 'Creada ' + ahora.toISOString() + ' · ' + ahora.toLocaleDateString('es-CL');
+    document.getElementById('v-hora').textContent = 'A las ' + String(r(24)).padStart(2, '0') + ':' + String(r(60)).padStart(2, '0');
+    document.getElementById('v-relativo').textContent = 'Actualizado hace ' + (1 + r(50)) + ' minutos';
+    document.getElementById('v-hex').textContent = 'commit 1' + hex(6) + 'f';
+    document.getElementById('v-ts').textContent = 'marca ' + (1e9 + r(1e9));
+    document.querySelector('[data-volatil]').textContent = String(r(1000));
+    document.getElementById('v-enlace').href = '/misiones/' + (10000 + r(90000));
+  </script>
+</body>
+</html>
