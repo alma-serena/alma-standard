@@ -77,6 +77,27 @@ export async function extraerArbol(page) {
 
 const LINEA = /^(\s*)- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]*\])*)(?::(?: (.*))?)?$/;
 
+// Línea que YAML citó entera: `- 'heading "a: b" [level=1]'` o `- "heading …"`,
+// con el `:` o `: texto` final (hijos) fuera de las comillas.
+const CITADA = /^(\s*- )(?:'((?:[^']|'')*)'|"((?:[^"\\]|\\.)*)")(:(?: .*)?)?$/;
+const ESCAPES_YAML = { n: '\n', t: '\t', r: '\r', 0: '\0', '"': '"', '\\': '\\', '/': '/', ' ': ' ' };
+
+/**
+ * Si la línea viene citada por YAML devuelve la línea equivalente sin citar;
+ * si no, la devuelve igual. Comillas simples: `''` es una comilla. Comillas
+ * dobles: `\"`, `\\` y los escapes habituales.
+ * @param {string} raw
+ * @returns {string}
+ */
+function descitar(raw) {
+  const m = raw.match(CITADA);
+  if (!m) return raw;
+  const interior = m[2] !== undefined
+    ? m[2].replace(/''/g, "'")
+    : m[3].replace(/\\(.)/g, (_, c) => ESCAPES_YAML[c] ?? `\\${c}`);
+  return `${m[1]}${interior}${m[4] ?? ''}`;
+}
+
 /**
  * Convierte el texto del árbol en nodos planos (en orden de documento).
  * Las propiedades (`- /url: …`) y las líneas que no son nodo se ignoran.
@@ -86,7 +107,7 @@ const LINEA = /^(\s*)- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]*\])*)(?::(?
 export function parsearArbol(texto) {
   const nodos = [];
   String(texto).split('\n').forEach((raw, i) => {
-    const m = raw.match(LINEA);
+    const m = descitar(raw).match(LINEA);
     if (!m) return;
     const atributos = {};
     for (const a of m[4].matchAll(/\[([^\]=]+)(?:=([^\]]*))?\]/g)) {
