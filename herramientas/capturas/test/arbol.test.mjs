@@ -55,6 +55,44 @@ describe('normalización (pura)', () => {
   });
 });
 
+describe('líneas citadas por YAML (MIS-2298)', () => {
+  const h2 = '- heading "Siguiente" [level=2]\n';
+  const sinComillas = '- heading "Proyecto Zeta: ajuste previo" [level=1]\n';
+  const simples = `- 'heading "Proyecto Zeta: ajuste previo" [level=1]'\n`;
+  const dobles = String.raw`- "heading \"Proyecto Zeta: ajuste previo\" [level=1]"` + '\n';
+
+  it('control sin comillas: h1 → h2 no da hallazgo', () => {
+    assert.deepEqual(evaluarReglas(sinComillas + h2), []);
+  });
+
+  it('comillas simples: h1 → h2 no da «encabezado que salta nivel»', () => {
+    assert.deepEqual(evaluarReglas(simples + h2), []);
+  });
+
+  it('comillas dobles: h1 → h2 no da «encabezado que salta nivel»', () => {
+    assert.deepEqual(evaluarReglas(dobles + h2), []);
+  });
+
+  it('un salto real sigue detectándose con la línea citada', () => {
+    const h = evaluarReglas(simples + '- heading "Tres" [level=3]\n');
+    assert.deepEqual(h.map((x) => x.regla), ['encabezado-salta-nivel']);
+  });
+
+  it('citada se interpreta igual que sin citar (nombre, atributos, texto, nivel)', () => {
+    const base = parsearArbol('  - heading "Zeta: x" [level=1]:\n');
+    for (const t of [`  - 'heading "Zeta: x" [level=1]':\n`, String.raw`  - "heading \"Zeta: x\" [level=1]":` + '\n']) {
+      assert.deepEqual(parsearArbol(t), base);
+    }
+    const [n] = parsearArbol(`- 'link "Ana''s: lista" [level=2]': detalle\n`);
+    assert.deepEqual([n.rol, n.nombre, n.atributos.level, n.texto], ['link', "Ana's: lista", '2', 'detalle']);
+  });
+
+  it('comillas dobles con \\" y \\\\ escapados en el nombre', () => {
+    const [n] = parsearArbol(String.raw`- "heading \"Zeta: \\\"x\\\" a\\\\b\" [level=1]"` + '\n');
+    assert.equal(n.nombre, 'Zeta: "x" a\\b');
+  });
+});
+
 describe('reglas sobre páginas de prueba', () => {
   it('la página limpia no tiene hallazgos', async () => {
     const arbol = await arbolDe('limpia.html');
