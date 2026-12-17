@@ -5,7 +5,7 @@ Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
 lleva **migración: sí** en la columna «Por qué».
 
-## v0.1.15 — Sin publicar
+## v0.1.15 — 2026-12-17
 
 Experimento, **sin cambio normativo**: no toca `.agents/rules/` ni ESP-006. La enmienda
 de ESP-006 llega solo tras ~5 misiones de interfaz sin falsos positivos.
