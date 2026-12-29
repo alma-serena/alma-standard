@@ -162,6 +162,71 @@ Si alguna vez el rebote se vuelve intolerable, la salida honesta no es abrir el
 candado: es preguntarse por qué hay tanta prisa por meter algo a `main` sin
 certificar.
 
+## Integridad contra el manifest publicado: qué cubre y qué no
+
+Desde v0.1.16 el piso tiene un paso, `verificadores/integridad.sh`, que descarga el
+manifest publicado en el release de la versión que el proyecto declara y compara con
+él los archivos verbatim del índice. Cierra un hueco concreto, y solo ese. Se escribe
+aquí con la misma regla que el resto del documento: lo que no cubre va con el mismo
+tamaño de letra que lo que cubre.
+
+### Qué cubre
+
+- **Un verificador vaciado.** Un PR que reemplaza `verificadores/secretos.sh` —o
+  cualquier otro archivo verbatim: un verificador, el hook, el workflow de certificación,
+  `AGENTS.md`, una regla— por otra cosa, deja el piso en rojo y nombra el archivo.
+- **El manifest local recalculado.** El nivel 1 compara contra `.alma/manifest.sha256`,
+  que vive en el repositorio: quien vacía un verificador puede recalcularlo en el mismo
+  commit y el hook no ve nada. El piso compara ese archivo con el publicado, y falla si
+  difieren.
+- **El silencio.** Un proyecto que no declara versión no queda sin comparar: falla.
+- **No poder mirar.** Sin red, sin release o con un manifest ilegible, el paso falla y
+  dice que no pudo comprobar. Distingue «SIN RED» de «archivo cambiado» para que nadie
+  busque una edición donde hubo un corte.
+
+### De qué depende
+
+**De dónde sale la copia del verificador que corre.** El control vale donde el piso se
+ejecuta desde una copia que el PR no puede cambiar: el CI que lee los pasos y los
+verificadores de `main` y los corre sobre el árbol del PR. Ahí, vaciar
+ese verificador en el PR no sirve, porque el que corre es el de `main`.
+
+### Qué NO cubre
+
+1. **Un CI que corre los verificadores del propio árbol del PR.** Es el caso de un
+   workflow de `pull_request` que ejecuta `./verificadores/…` del checkout: el mismo PR
+   que vacía un verificador puede vaciar también el de integridad, o quitar el paso. Es el
+   guardián guardándose a sí mismo, que este documento ya nombra arriba, y este paso no
+   lo cambia. Ahí la barrera sigue siendo la revisión humana del PR.
+2. **El propio estándar.** Es la fuente de los releases: su árbol todavía no es una
+   versión y no hay manifest publicado contra el que compararlo. El paso lo reconoce
+   por el remoto `origin` del clon —no por nada del árbol—, pasa, y **declara que no
+   comprobó**. A los verificadores del estándar los cuidan la revisión humana del PR y
+   su propia DoD.
+3. **Bajar de versión.** Un PR puede declarar una versión anterior y restaurar todos
+   sus archivos: coincide con un manifest publicado y pasa. No es silencioso —cambia la
+   línea `Estándar:` y decenas de archivos—, pero el paso no lo impide.
+4. **Lo que el manifest no lista.** `proyecto-<nombre>.md` es editable y no está en el
+   manifest: `tests:` se puede debilitar igual que antes, y el Veredicto lo sigue
+   diciendo. Tampoco cubre los workflows propios que el proyecto suma, ni los archivos
+   que **sobran** bajo el andamiaje: eso es `verificadores/andamiaje.sh`, que compara
+   contra el manifest local —ahora comprobado contra el publicado— y que sin manifest
+   local solo avisa.
+5. **El release.** La referencia es el activo del release. Quien pueda reemplazarlo en
+   el repositorio del estándar controla contra qué se compara. Lo protege lo que proteja
+   a ese repositorio y a sus tags, no este paso.
+6. **El árbol de trabajo.** Compara el índice de git, que es lo que un commit lleva.
+   Una edición local sin escenificar no es asunto de la certificación.
+7. **El entorno de quien certifica.** Confía en el `curl`, el `sha256sum`, el `git` y
+   el reloj de la máquina que corre el piso, con una sola condición: que no resuelvan
+   dentro del repositorio que se comprueba.
+
+Y un costo que conviene saber antes de chocar con él: **el piso pasa a depender de la
+red.** Donde no haya salida a internet, este paso queda en rojo y ningún PR se
+certifica hasta que vuelva. Es deliberado —un control de integridad que dice «ok»
+cuando no pudo mirar es el defecto que vino a corregir—, y es la razón por la que no
+está en el hook.
+
 ## Por qué el runner autoalojado está descartado
 
 Es la salida que uno busca primero cuando aparece el problema de cuota: minutos

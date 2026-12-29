@@ -176,6 +176,89 @@ campo nuevo que declarar en `proyecto-<nombre>.md`. Guía completa en
 [`.agents/rules/anexos/laravel.md`](.agents/rules/anexos/laravel.md), sección
 «Secret opcional `ALMA_DEPLOY_KEY_SSH`».
 
+## Migración a v0.1.16 (claves, integridad y excepciones con fecha)
+
+Tres cambios, y los tres pueden dejar en rojo un proyecto que ayer estaba en verde.
+Ninguno se arregla editando un archivo verbatim.
+
+### 1 · El barrido de secretos reconoce ocho formatos más
+
+Token fino de GitHub, Groq, token de bot de Telegram, Hugging Face, NVIDIA, Stripe
+(secretas y restringidas, live y test), secreto de cliente de Google OAuth y URL con
+usuario y clave adentro. Antes de subir, corre el barrido nuevo sobre el árbol:
+
+```
+bash verificadores/secretos.sh
+```
+
+Lo que salte se resuelve en el proyecto, y hay dos casos:
+
+- **Era una clave real.** Se rota en el proveedor. Borrar la línea no alcanza: sigue
+  en el historial.
+- **Era una clave falsa de una prueba.** Una clave falsa con forma de clave se trata
+  como clave: el barrido no puede saber que es falsa, y no hay forma de decírselo —es
+  una regla sin excepción, sin lista de líneas ni de archivos eximidos—. **Una clave
+  falsa de prueba se arma al correr la prueba**, nunca queda escrita entera en un
+  archivo: el prefijo por un lado y el relleno generado por otro (una repetición, una
+  concatenación), de modo que el archivo no contenga la forma completa.
+
+En una URL, la clave va en una variable. `esquema://usuario:${CLAVE}@host`,
+`…:$CLAVE@…` y un marcador `…:<clave>@…` pasan; una clave escrita, no.
+
+### 2 · El piso compara los archivos verbatim con el manifest publicado
+
+`verificadores/integridad.sh` descarga el manifest del release de la versión que el
+proyecto declara, y compara. Qué tiene que estar en orden:
+
+- **La versión declarada.** En la sección «Ancla de versión» de `proyecto-<nombre>.md`,
+  una línea con esta forma, con el tag real:
+
+  ```
+  Estándar: `alma-standard vX.Y.Z` · tag remoto: `vX.Y.Z`
+  ```
+
+  Sin esa línea, o con el `<tag>` de la plantilla, el paso **falla**: no declarar la
+  versión no exime de la comparación.
+- **Los archivos verbatim, sin tocar.** Si alguno fue editado en el proyecto, el paso
+  lo nombra. Se restaura desde el tag; el cambio, si hacía falta, se propone en el
+  estándar.
+- **`.alma/manifest.sha256`, si existe, es el descargado.** Uno recalculado en el
+  proyecto hace fallar el paso.
+- **Salida a internet donde corre el piso**, y `curl`. Sin red el paso falla y dice
+  «SIN RED»: no es un archivo cambiado, y se vuelve a correr. No hay modo sin red.
+
+Al subir de versión se actualizan juntos los archivos verbatim, el manifest y la línea
+`Estándar:`. Si uno de los tres queda atrás, el paso falla.
+
+### 3 · Toda excepción declarada lleva fecha de revisión
+
+En la sección «Excepciones declaradas» de `proyecto-<nombre>.md`, cada excepción suma
+una línea propia dentro de su bloque:
+
+```
+- **Qué:** …
+- **Por qué:** …
+- **Qué lo compensa:** …
+- **Cuándo se revisa:** antes de la fecha, si cambia el plan de la plataforma.
+- excepcion-revision: 2027-06-30
+```
+
+`verificadores/excepciones.sh` avisa desde 30 días antes, y **falla desde el día
+siguiente al vencimiento** (el día se cuenta en UTC). También falla si la fecha falta o
+no existe en el calendario, y si la sección falta o está vacía: un proyecto sin
+excepciones escribe `ninguna`, como hasta ahora. Cada viñeta que empieza con `**Qué`
+abre una excepción y lleva su fecha —«Qué lo compensa» no—, y el texto antes de la
+primera hace fallar el paso. La raíz tiene un solo `proyecto-*.md`: con dos, fallan
+este paso y el de integridad.
+
+Cuando una excepción vence hay dos salidas, y las dos son una decisión: se retira, o
+se vuelve a justificar y se mueve la fecha. Mover la fecha sin releer la excepción es
+exactamente lo que el campo existe para impedir; queda en el diff, a la vista de quien
+revisa el PR.
+
+`dod-revision:` no cambia: sigue siendo la fecha de la excepción de DoD y la sigue
+leyendo el paso de la DoD.
+
 ## Quién sube y quién integra (V-53)
 
 El agente puede subir la rama de su misión y abrir el PR. Para integrarlo necesita

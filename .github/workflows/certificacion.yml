@@ -42,11 +42,21 @@ jobs:
       - name: Piso · nada sobra bajo el andamiaje
         run: bash ./verificadores/andamiaje.sh
 
+      # REQ-V52 · los archivos verbatim se comparan con el manifest que PUBLICO el
+      # release de la version declarada, no con el que trae el repositorio. Necesita
+      # red: sin ella falla y dice que no pudo comprobar. Por eso no va en el hook.
+      - name: Piso · integridad contra el manifest publicado
+        run: bash ./verificadores/integridad.sh
+
       - name: Piso · fin de linea del andamiaje
         run: bash ./verificadores/lineas.sh
 
       - name: Piso · barrido de secretos (regla sin excepcion)
         run: bash ./verificadores/secretos.sh
+
+      # REQ-V52 · toda excepcion declarada lleva fecha de revision, y vence.
+      - name: Piso · excepciones con fecha de revision
+        run: bash ./verificadores/excepciones.sh
 
       # Deteccion temprana del anexo PHP (solo parsea; no necesita PHP instalado).
       # Decide si el catalogo corre aqui o despues de composer install (V-51).
@@ -181,8 +191,9 @@ jobs:
       - name: Veredicto — acotado a lo que este job realmente verifico
         run: |
           echo "Verde significa DOS cosas, y solo dos:"
-          echo "  1. El piso paso: puente @AGENTS.md, fin de linea, secretos, catalogo,"
-          echo "     techos de tamano, mensajes."
+          echo "  1. El piso paso: puente @AGENTS.md, andamiaje, integridad contra el"
+          echo "     manifest publicado, fin de linea, secretos, excepciones con fecha,"
+          echo "     catalogo, techos de tamano, mensajes."
           echo "  2. El proyecto corrio lo que EL MISMO declaro en 'tests:' —o declaro"
           echo "     una excepcion vigente, y entonces el paso anterior lo dijo."
           echo
