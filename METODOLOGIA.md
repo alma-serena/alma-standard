@@ -127,7 +127,7 @@ Orden invariante: **verificar → respaldar → documentar → commitear**. Deta
 en `.agents/workflows/cierre.md`.
 
 Lo que no se negocia: la evidencia es un run externo, el diff se compara contra el
-modo de misión, y el push es acto humano.
+modo de misión, y nada entra a `main` sin permiso humano para ese PR y ese SHA.
 
 ---
 

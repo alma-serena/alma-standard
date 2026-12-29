@@ -141,7 +141,7 @@ archivo.
 ## 3 · Identidad del ejecutor `[D-C37]`
 
 **Toda misión registra bajo qué autoridad se ejecutó** —quién aprobó cada puerta y quién
-ancló el push— **y qué agente la ejecutó**, con su versión.
+autorizó integrar— **y qué agente la ejecutó**, con su versión.
 
 Sin ese campo, «este modelo fue corregido tres veces» no es un hecho: es un recuerdo.
 El escalamiento de OPS-03 y el protocolo de observación no tienen sujeto al que
@@ -149,7 +149,7 @@ atribuir nada.
 
 **No es autenticación, y no se presenta como tal.** Declarar que ejecutó un agente
 concreto es una afirmación en el registro; cualquiera puede escribirla. Lo que la hace
-confiable no es la línea: es **el humano que ancló el push**. Para proyectos que son
+confiable no es la línea: es **el humano que autorizó integrar ese SHA**. Para proyectos que son
 Almas, el campo **se deriva** de `C-20 · Identidad de IA`, que es CORE, en vez de
 escribirse a mano.
 

@@ -138,7 +138,7 @@ aparece **presente y en verde** en la corrida remota.
 
 La misión tiene **un** cierre —no hay cierre paralelo—, pero ese cierre dejó de ser algo
 que un agente escribe y concede: **lo corre el CI remoto y lo ancla el humano al
-empujar** (OPS-07, P-R6-bis). «Quien corrige no se certifica a sí mismo» deja así de ser
+autorizar que ese PR entre a `main`** (OPS-07, P-R6-bis). «Quien corrige no se certifica a sí mismo» deja así de ser
 un *Must Never* de honor y pasa a ser una consecuencia de dónde vive la certificación.
 
 > **Lo que ni esto detecta, y se dice.** Una aserción debilitada *dentro del código de
@@ -199,7 +199,8 @@ el momento, con todo fresco.
 - **No crea un cierre paralelo.** La misión tiene un cierre, lo corre el CI y lo ancla el
   humano.
 - **No se certifica a sí misma.** La certificación no está en manos de ningún agente.
-- **No toca el ancla.** El push sigue siendo acto humano.
+- **No toca el ancla.** Integrar en `main` sigue exigiendo permiso humano para ese PR y
+  ese SHA.
 - **No hereda alcance.** Sin lista afirmativa de rutas, no toca nada.
 - **No clasifica causas.** Emite hechos derivados; la causa raíz la concluye el humano.
 - **No sube el perfil.** Nada de esto es autonomía delegada: no hay confianza acumulada,
