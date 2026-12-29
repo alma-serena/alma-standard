@@ -7,6 +7,10 @@
 
 Este repositorio **es** el estándar. No ancla a un tag externo.
 
+`verificadores/integridad.sh` reconoce este caso por el remoto `origin` del clon, no
+por esta frase: aquí pasa declarando que no comprobó nada contra un release. Un
+proyecto que copie esta sección no queda eximido.
+
 ## Identidad
 
 `alma-standard` es la metodología ALMA Dev hecha andamiaje verificable. Su producto
@@ -22,7 +26,7 @@ Núcleo: `bash` + coreutils, sin dependencias. Herramienta opcional de capturas 
 ```
 setup:  git config core.hooksPath .githooks
 correr: no aplica
-tests:  bash verificadores-estandar/coherencia.sh && bash verificadores-estandar/casos.sh && bash verificadores-estandar/casos-anexo-php.sh && bash verificadores-estandar/casos-secretos.sh && bash verificadores-estandar/casos-sesion.sh && bash verificadores-estandar/casos-mapa.sh && bash verificadores-estandar/casos-tamano.sh && bash verificadores-estandar/casos-coherencia-indice.sh && bash verificadores-estandar/casos-certificacion-orden.sh
+tests:  bash verificadores-estandar/coherencia.sh && bash verificadores-estandar/casos.sh && bash verificadores-estandar/casos-anexo-php.sh && bash verificadores-estandar/casos-secretos.sh && bash verificadores-estandar/casos-sesion.sh && bash verificadores-estandar/casos-mapa.sh && bash verificadores-estandar/casos-tamano.sh && bash verificadores-estandar/casos-coherencia-indice.sh && bash verificadores-estandar/casos-certificacion-orden.sh && bash verificadores-estandar/casos-integridad.sh && bash verificadores-estandar/casos-excepciones.sh
 lint:   no existe
 ```
 

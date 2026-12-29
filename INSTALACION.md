@@ -165,6 +165,12 @@ Dos advertencias sobre campos concretos, que no son inventario sino consecuencia
   funcionar copiados y pegados.
 - **`interfaz: si|no`** — su ausencia **falla** en cada commit. No se interpreta el
   silencio.
+- **Ancla de versión** — desde v0.1.16 el piso lee de ahí el tag del estándar,
+  descarga el manifest publicado de ese tag y compara los archivos verbatim. Con el
+  `<tag>` de la plantilla sin reemplazar, el piso **falla**.
+- **Excepciones declaradas** — cada una lleva `excepcion-revision: AAAA-MM-DD`, y el
+  piso falla cuando vence. Sin excepciones, la sección dice `ninguna`; vacía o ausente,
+  falla.
 
 **Sin este archivo el proyecto está en modo génesis** — legítimo y declarado, no un
 error: el agente propone la estructura desde el estándar y el REQ se genera retroactivo
@@ -212,6 +218,8 @@ Se corre a mano, en el raíz del proyecto:
 | modo de misión | `cat .alma/modo-mision` | uno de los cuatro valores |
 | catálogo | `bash verificadores/catalogo.sh` | `sin fallas` — **crea antes el archivo de catálogo que declaraste en `catalogo:`, desde `plantillas/catalogo-EJEMPLO.md`**, o el paso 4 no está terminado |
 | secretos | `bash verificadores/secretos.sh` | `sin fallas` |
+| excepciones | `bash verificadores/excepciones.sh` | `sin fallas` — `ninguna`, o cada excepción con su fecha vigente |
+| integridad | `bash verificadores/integridad.sh` | `sin fallas` — **necesita red**: descarga el manifest del tag declarado. Sin red falla y dice «SIN RED» |
 
 ## Lo que esta instalación NO garantiza
 
@@ -225,6 +233,10 @@ Escrito aquí para que nadie confunda «instalado» con «certificado»:
   existe. La certificación es el nivel 2 y vive fuera del repositorio.
 - **Sin manifest no hay integridad verificable** de los archivos verbatim. No se
   genera aquí: se descarga del release del tag `[D-C48]`.
+- **La integridad contra el manifest publicado solo se comprueba en el piso, y con
+  red.** El hook compara contra el manifest local, que un commit puede cambiar junto
+  con el archivo. Lo que el paso del piso cubre y lo que no está en
+  `RAIZ-DE-CONFIANZA.md`, sección «Integridad contra el manifest publicado».
 - **Y el CI no cubre el paso 3 mientras la plataforma no esté configurada.** El job
   `certificacion` corre sobre `push` a `main`: cuando barre, un secreto empujado **ya
   está en la rama**. La compensación real son los tres pasos de
@@ -238,8 +250,9 @@ El paso 1 deja de hacerse a mano y pasa a ser `alma:upgrade`, que copia desde el
 remoto y **descarga** `.alma/manifest.sha256` del release de ese tag — no lo calcula,
 por la razón que `ALMA-UPGRADE.md` explica en «Quién lo genera».
 
-A partir de ahí pasan tres cosas: la comprobación de integridad del hook tiene contra
-qué comparar; `verificadores/catalogo.sh` **deriva del manifest** qué rutas son
+A partir de ahí pasan cuatro cosas: la comprobación de integridad del hook tiene contra
+qué comparar; el piso comprueba que ese manifest local sea el publicado, y falla si no
+lo es; `verificadores/catalogo.sh` **deriva del manifest** qué rutas son
 andamiaje del estándar, en vez de recordarlas en una lista escrita a mano; y
 `proyecto-<nombre>.md` puede anclar una versión real en su sección **Ancla de versión**
 en lugar de `v0.0.0`.
