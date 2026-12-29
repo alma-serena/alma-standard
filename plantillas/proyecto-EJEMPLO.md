@@ -7,6 +7,10 @@
 
 Estándar: `alma-standard v0.0.0` · tag remoto: `<tag>`
 
+El piso lee esta línea: descarga el manifest publicado de ese tag y compara con él los
+archivos verbatim. Mientras diga `<tag>` no hay contra qué comparar, y eso **falla**:
+no declarar la versión no exime. Las dos versiones de la línea tienen que coincidir.
+
 ## Identidad
 
 Qué es este proyecto, en dos líneas. Para quién y con qué propósito.
@@ -116,6 +120,13 @@ clases**, no ninguna: si te entregaron una shell, te entregaron todo efecto posi
 Una por bloque. Sin este formato no es excepción: es incumplimiento.
 
 - **Qué** se excepciona · **por qué** · **qué lo compensa** · **cuándo se revisa**
+- excepcion-revision: AAAA-MM-DD
+
+`excepcion-revision:` es la fecha que el piso compara con el día de hoy: avisa desde 30
+días antes y **falla desde el día siguiente**. Va una por excepción, dentro de su
+bloque. «Cuándo se revisa» puede seguir diciendo de qué depende; la fecha es lo que se
+lee. Si el proyecto no tiene excepciones, esta sección dice solo `ninguna` —vacía o
+ausente, falla: no se interpreta el silencio—.
 
 ## Notas de dominio
 

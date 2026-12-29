@@ -5,6 +5,17 @@ Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
 lleva **migración: sí** en la columna «Por qué».
 
+## v0.1.16 — (sin tag aún)
+
+Tres controles que existían de nombre y no detenían lo que decían detener. Tag y
+release: acto posterior de Nico.
+
+| | Qué | Por qué |
+|---|---|---|
+| **V-52 · secretos** | `verificadores/secretos.sh` reconoce ocho formatos más en un texto suelto, en `--diff` y en árbol: token fino de GitHub (`github_pat_`), Groq, token de bot de Telegram, Hugging Face, NVIDIA, Stripe (secretas y restringidas, live y test), secreto de cliente de Google OAuth y URL con usuario y clave adentro. En una URL, una clave que es solo un marcador (`${VAR}`, `$VAR`, `<algo>`) no cuenta como clave. La salida sigue mostrando ruta y línea, nunca el valor. Casos por formato en `verificadores-estandar/casos-secretos.sh` (uno que falla y sus parecidos que pasan, en los dos modos; las claves de prueba se arman al correr) | REQ-V52 · Autorización Nico 2026-12-29 · una clave de estos proveedores, sin `token=` delante, pasaba en verde · **migración: sí** |
+| **V-52 · integridad** | `verificadores/integridad.sh`, paso nuevo del piso en `.github/workflows/certificacion.yml`: descarga el manifest publicado en el release de la versión que el proyecto declara y compara con él los archivos verbatim del índice. No confía en `.alma/manifest.sha256` (si existe y difiere, falla) ni lee variables de entorno. Sin red, sin release o con un manifest ilegible **falla** y dice que no pudo comprobar, distinguiendo «SIN RED» de «archivo cambiado». Sin versión declarada, falla. El propio estándar se reconoce por el remoto del clon y se declara como no comprobado. No va en el hook. Casos sin red en `verificadores-estandar/casos-integridad.sh` | REQ-V52 · Autorización Nico 2026-12-29 · un PR que solo vaciaba un verificador quedaba en verde · **migración: sí** |
+| **V-52 · excepciones** | `verificadores/excepciones.sh`, paso nuevo del piso: cada excepción de la sección «Excepciones declaradas» lleva `excepcion-revision: AAAA-MM-DD`. Avisa desde 30 días antes, falla al día siguiente del vencimiento, y falla si la fecha falta, no es válida, o si la sección falta o está vacía. `ninguna` sigue pasando. `dod-revision:` no cambia. Sin `date -d`. Casos con la fecha de hoy fija en `verificadores-estandar/casos-excepciones.sh`. La plantilla de proyecto trae el campo | REQ-V52 · Autorización Nico 2026-12-29 · «cuándo se revisa» era prosa y ninguna excepción vencía · **migración: sí** |
+
 ## v0.1.15 — 2026-12-17
 
 Experimento, **sin cambio normativo**: no toca `.agents/rules/` ni ESP-006. La enmienda

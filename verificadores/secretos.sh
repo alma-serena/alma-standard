@@ -10,12 +10,38 @@
 #   H-VER-3 · fuera de un repo git, --diff FALLA; no imprime verde.
 #   H-VER-5 · el modo arbol se ancla a la raiz del repo, no al CWD.
 #   H-CIS-8 · las exclusiones son las mismas en los dos modos.
+#
+# v0.1.16 (REQ-V52) · ocho formatos que pasaban de largo en un texto suelto, sin
+# `token=` delante: PAT fino de GitHub, Groq, bot de Telegram, Hugging Face, NVIDIA,
+# Stripe, secreto de cliente de Google OAuth y URL con usuario y clave adentro. Las
+# formas y sus fuentes estan en el REQ. Los dos modos leen las mismas variables.
 
 set -u
 fallos=0
 
 # Firmas con forma propia: distinguen mayusculas por diseño (AKIA, sk-, ghp_...).
 PAT_FIRMAS='(-----BEGIN|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|xox[abpres]-|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.)'
+# REQ-V52 · una alternativa por proveedor. El largo minimo queda por debajo del real
+# a proposito: si el proveedor alarga la clave se sigue viendo, y un prefijo suelto o
+# un marcador (`hf_<token>`) no alcanza a calzar. Donde el prefijo es corto se exige
+# que no venga pegado a otra palabra, para que `shelf_...` no sea `hf_...`.
+PAT_FIRMAS="$PAT_FIRMAS"'|github_pat_[A-Za-z0-9_]{60,}'
+PAT_FIRMAS="$PAT_FIRMAS"'|(^|[^A-Za-z0-9])gsk_[A-Za-z0-9]{40,}'
+PAT_FIRMAS="$PAT_FIRMAS"'|(^|[^0-9])[0-9]{6,12}:[A-Za-z0-9_-]{35,}'
+PAT_FIRMAS="$PAT_FIRMAS"'|(^|[^A-Za-z0-9_])hf_[A-Za-z0-9]{30,}'
+PAT_FIRMAS="$PAT_FIRMAS"'|nvapi-[A-Za-z0-9_-]{40,}'
+PAT_FIRMAS="$PAT_FIRMAS"'|(^|[^A-Za-z0-9])[sr]k_(org_)?(live|test)_[A-Za-z0-9]{20,}'
+PAT_FIRMAS="$PAT_FIRMAS"'|GOCSPX-[A-Za-z0-9_-]{20,}'
+# URL con usuario y clave adentro (`esquema://usuario:clave@host`). El usuario puede
+# ir vacio (`redis://:clave@host`).
+PAT_URL='[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@]*:[^/[:space:]@]+@'
+# Una clave que es SOLO un marcador no es una clave: `${VAR}`, `$VAR` o `<algo>`. Se
+# le vacia la clave a esa URL y se vuelve a mirar la linea. No es una lista de
+# excepciones ni se puede declarar desde el proyecto: describe que cuenta como clave.
+# Un valor real con `$` o `<` adentro sigue saltando, porque no es solo marcador.
+sin_marcadores() {
+  sed -E 's#(://[^/[:space:]:@]*:)(\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*|<[^<>[:space:]@]*>)@#\1@#g'
+}
 # Asignaciones por nombre: se buscan SIN distinguir mayusculas (API_KEY=, Password:).
 PAT_NOMBRES='(api[_-]?key|secret|password|passwd|token)["'"'"'[:space:]]*[:=]["'"'"'[:space:]]*[A-Za-z0-9/+_-]{16,}'
 
@@ -52,6 +78,9 @@ $(git diff --cached -U0 -- "$f" 2>/dev/null)"
     if printf '%s\n' "$d" | grep -qiE "$PAT_NOMBRES"; then
       echo "  FALLA · posible secreto (asignacion por nombre) en: $f"; fallos=$((fallos+1))
     fi
+    if printf '%s\n' "$d" | grep -E "$PAT_URL" | sin_marcadores | grep -qE "$PAT_URL"; then
+      echo "  FALLA · posible secreto (URL con usuario y clave) en: $f"; fallos=$((fallos+1))
+    fi
   done
   if printf '%s\n' "$archivos" | grep -qE '(^|/)\.env$'; then
     echo "  FALLA · .env escenificado"; fallos=$((fallos+1))
@@ -78,6 +107,13 @@ else
     esac
     h="$( { grep -nEI  "$PAT_FIRMAS"  -- "$f" 2>/dev/null;
             grep -niEI "$PAT_NOMBRES" -- "$f" 2>/dev/null; } || true)"
+    # REQ-V52 · URL con clave. La segunda pasada solo corre si la primera vio algo:
+    # un archivo limpio cuesta un grep mas, no tres procesos.
+    u="$(grep -nEI "$PAT_URL" -- "$f" 2>/dev/null || true)"
+    if [ -n "$u" ]; then
+      u="$(printf '%s\n' "$u" | sin_marcadores | grep -E "$PAT_URL" || true)"
+      [ -n "$u" ] && h="$h"$'\n'"$u"
+    fi
     if [ -n "$h" ]; then
       while IFS= read -r l; do
         [ -n "$l" ] || continue
