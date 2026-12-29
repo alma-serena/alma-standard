@@ -176,8 +176,17 @@ campo nuevo que declarar en `proyecto-<nombre>.md`. Guía completa en
 [`.agents/rules/anexos/laravel.md`](.agents/rules/anexos/laravel.md), sección
 «Secret opcional `ALMA_DEPLOY_KEY_SSH`».
 
+## Quién sube y quién integra (V-53)
+
+El agente puede subir la rama de su misión y abrir el PR. Para integrarlo necesita
+permiso humano para ese PR y ese SHA. El detalle está en
+[`.agents/workflows/cierre.md`](.agents/workflows/cierre.md), sección «Ancla». Un
+proyecto que quiera seguir con el push solo en manos humanas lo escribe en su
+`proyecto-<nombre>.md`: es más estricto y el estándar lo admite.
+
 ## Lo que `alma:upgrade` NO hace
 
-- **No hace push.** El ancla es acto humano.
+- **No integra.** Puede dejar la rama y el PR; entrar a `main` exige permiso humano
+  para ese PR y ese SHA.
 - **No resuelve contradicciones.** Las detecta y se detiene.
 - **No migra la capa de proyecto.** Esa la escribe el dueño.

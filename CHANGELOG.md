@@ -5,6 +5,12 @@ Todo cambio nombra su origen. Un cambio sin origen registrado no entra (SAD-08).
 Convención: cuando la versión exige un paso del dueño en `ALMA-UPGRADE.md`, la fila
 lleva **migración: sí** en la columna «Por qué».
 
+## v0.1.16 — (sin tag aún)
+
+| | Qué | Por qué |
+|---|---|---|
+| **V-53** | El agente puede subir su rama y abrir el PR; integra solo con permiso humano para ese PR y ese SHA. Nadie empuja directo a `main`; un tag o un release piden permiso aparte. `AGENTS.md`, `.agents/workflows/cierre.md` (sección «Ancla»), `.agents/workflows/intervencion.md`, `.agents/rules/seguridad.md`, `METODOLOGIA.md`, `ALMA-UPGRADE.md` | REQ-V53 · Decisión Nico 2026-12-29 · el texto decía «el push es acto humano» y la práctica era otra |
+
 ## v0.1.15 — 2026-12-17
 
 Experimento, **sin cambio normativo**: no toca `.agents/rules/` ni ESP-006. La enmienda
