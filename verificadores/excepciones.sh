@@ -10,7 +10,10 @@
 #   - o la seccion dice `ninguna`,
 #   - o cada excepcion lleva una linea propia
 #         excepcion-revision: AAAA-MM-DD
-#     Una excepcion empieza en la vineta `- **Qué**` del formato de cuatro campos.
+#     Una excepcion empieza en la vineta `- **Qué…` del formato de cuatro campos, diga
+#     lo que diga despues, salvo «Qué lo compensa», que es su tercer campo. El texto
+#     antes de la primera excepcion no se ignora: FALLA.
+#   - un solo `proyecto-*.md` en la raiz: con dos, uno podria tapar al verdadero.
 #
 # Que hace con la fecha (el dia se cuenta en UTC, igual que `dod-revision:`):
 #   - faltan mas de 30 dias ... pasa callada
@@ -76,7 +79,15 @@ if ! es_fecha "$hoy"; then
 fi
 hoy_n="$(dia_juliano "$hoy")"
 
-PROY="$(ls proyecto-*.md 2>/dev/null | head -1 || true)"
+proyectos=(proyecto-*.md)
+[ -e "${proyectos[0]}" ] || proyectos=()
+if [ "${#proyectos[@]}" -gt 1 ]; then
+  echo "  FALLA · hay ${#proyectos[@]} archivos proyecto-*.md en la raiz: ${proyectos[*]}"
+  echo "           La capa de proyecto es UN archivo. Con mas de uno no se sabe cual vale,"
+  echo "           y uno que diga 'ninguna' taparia una excepcion vencida en el otro."
+  echo "excepciones: 1 FALLA(S)"; exit 1
+fi
+PROY="${proyectos[0]:-}"
 if [ -z "$PROY" ]; then
   echo "  FALLA · no hay proyecto-<nombre>.md: no hay donde leer las excepciones"
   echo "excepciones: 1 FALLA(S)"; exit 1
@@ -99,7 +110,12 @@ seccion="$(tr -d '\r' < "$PROY" | awk '
 seccion="$(printf '%s\n' "$seccion" | grep -vE "^[0-9]+${TAB}Una por bloque\\. Sin este formato" || true)"
 
 RE_NINGUNA="^[0-9]+${TAB}[-*]?[[:space:]]*[Nn]inguna\\.?[[:space:]]*\$"
-RE_INICIO="^[0-9]+${TAB}-[[:space:]]+\\*\\*Qu(é|e):?\\*\\*"
+# Abre excepcion toda vineta (o parrafo) que empieza con «**Qué»: `**Qué:**`,
+# `**Qué** se excepciona`, `**Qué se exime tambien:**`. El corte tras la palabra evita
+# que «**Queda…» cuente. «Qué lo compensa» es el tercer campo y no abre nada.
+RE_INICIO="^[0-9]+${TAB}[[:space:]]*([-*+][[:space:]]+)?\\*\\*[[:space:]]*[Qq][Uu](é|É|e|E)([[:space:]:*]|\$)"
+RE_COMPENSA="^[0-9]+${TAB}[[:space:]]*([-*+][[:space:]]+)?\\*\\*[[:space:]]*[Qq][Uu](é|É|e|E)[[:space:]]+lo[[:space:]]+compensa"
+es_inicio() { [[ "$1" =~ $RE_INICIO ]] && ! [[ "$1" =~ $RE_COMPENSA ]]; }
 RE_FECHA="^[0-9]+${TAB}[[:space:]]*(-[[:space:]]+)?excepcion-revision:"
 
 if [ -z "$seccion" ]; then
@@ -158,7 +174,11 @@ cerrar_bloque() {
     fallos=$((fallos+1))
   fi
 }
-hay_inicios="$(printf '%s\n' "$seccion" | grep -cE "$RE_INICIO" || true)"
+hay_inicios=0
+while IFS= read -r l; do
+  if es_inicio "$l"; then hay_inicios=$((hay_inicios+1)); fi
+done <<< "$seccion"
+texto_previo=no
 if [ "$hay_inicios" -eq 0 ]; then
   bloques=1; inicio_bloque="$(printf '%s\n' "$seccion" | head -1 | cut -f1)"
 fi
@@ -167,7 +187,7 @@ while IFS= read -r l; do
   nl="${l%%${TAB}*}"
   # Comparaciones con el propio bash: sin un proceso por linea de la seccion.
   if [[ "$l" =~ $RE_NINGUNA ]]; then continue; fi
-  if [[ "$l" =~ $RE_INICIO ]]; then
+  if es_inicio "$l"; then
     cerrar_bloque
     bloques=$((bloques+1)); fechas_bloque=0; inicio_bloque="$nl"
     continue
@@ -183,6 +203,14 @@ while IFS= read -r l; do
       fechas_bloque=$((fechas_bloque+1))
     fi
     revisar_fecha "$nl" "$valor"
+    continue
+  fi
+  if [ "$bloques" -eq 0 ] && [ "$texto_previo" = "no" ]; then
+    texto_previo=si
+    echo "  FALLA · $PROY:$nl · hay texto antes de la primera excepcion (- **Qué**)"
+    echo "           Si es una excepcion, le falta su forma y su fecha. Si no lo es, va fuera"
+    echo "           de la seccion."
+    fallos=$((fallos+1))
   fi
 done <<< "$seccion"
 cerrar_bloque

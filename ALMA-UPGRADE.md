@@ -246,7 +246,10 @@ una línea propia dentro de su bloque:
 `verificadores/excepciones.sh` avisa desde 30 días antes, y **falla desde el día
 siguiente al vencimiento** (el día se cuenta en UTC). También falla si la fecha falta o
 no existe en el calendario, y si la sección falta o está vacía: un proyecto sin
-excepciones escribe `ninguna`, como hasta ahora.
+excepciones escribe `ninguna`, como hasta ahora. Cada viñeta que empieza con `**Qué`
+abre una excepción y lleva su fecha —«Qué lo compensa» no—, y el texto antes de la
+primera hace fallar el paso. La raíz tiene un solo `proyecto-*.md`: con dos, fallan
+este paso y el de integridad.
 
 Cuando una excepción vence hay dos salidas, y las dos son una decisión: se retira, o
 se vuelve a justificar y se mueve la fecha. Mover la fecha sin releer la excepción es

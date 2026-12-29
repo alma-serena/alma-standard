@@ -113,6 +113,21 @@ Reglas que lo hacen un control y no un trámite:
 | la fecha ya pasó | falla, desde el día siguiente al vencimiento |
 | la fecha falta o no es una fecha del calendario | falla |
 | la sección falta o está vacía | falla: no se interpreta el silencio |
+| hay texto antes de la primera excepción | falla: o es una excepción sin su forma, o va fuera de la sección |
+| hay más de un `proyecto-*.md` en la raíz | falla y los nombra |
+
+Abre una excepción toda viñeta que empieza con `**Qué`, diga lo que diga después
+(`**Qué:**`, `**Qué** se excepciona`, `**Qué se exime también:**`), salvo «Qué lo
+compensa», que es el tercer campo. Así una segunda excepción escrita con otras palabras
+no queda escondida en el bloque de la primera.
+
+**Un solo `proyecto-*.md`.** `verificadores/excepciones.sh` y
+`verificadores/integridad.sh` fallan con más de uno: tomar el primero dejaba que un
+archivo nuevo tapara al verdadero. **Donde ya se tomaba el primero, sigue igual:** el
+paso de la DoD en `.github/workflows/certificacion.yml`, `.githooks/pre-commit`,
+`verificadores/secretos.sh`, `verificadores/catalogo.sh`, `verificadores/mapa.sh` y
+`verificadores/anexo-php.sh`. Esta misión no los toca. En el piso, los dos pasos nuevos
+dejan en rojo un árbol con dos archivos, así que el hueco no llega a verde por ahí.
 
 El día se cuenta en UTC, igual que `dod-revision:`, que **no cambia**. La resta de
 fechas es aritmética entera: no usa `date -d`, que Git Bash de Windows no trae igual.

@@ -89,7 +89,13 @@ if [ "$dueno_repo" = "$ESTANDAR" ]; then
 fi
 
 # --- 2 · la version que el proyecto declara ------------------------------------
-PROY="$(ls proyecto-*.md 2>/dev/null | head -1 || true)"
+proyectos=(proyecto-*.md)
+[ -e "${proyectos[0]}" ] || proyectos=()
+if [ "${#proyectos[@]}" -gt 1 ]; then
+  no_comprobado "hay ${#proyectos[@]} archivos proyecto-*.md en la raiz: ${proyectos[*]}" \
+    "La capa de proyecto es UN archivo. Con mas de uno no se sabe que version vale."
+fi
+PROY="${proyectos[0]:-}"
 if [ -z "$PROY" ]; then
   no_comprobado "no hay proyecto-<nombre>.md: no hay version declarada del estandar"
 fi

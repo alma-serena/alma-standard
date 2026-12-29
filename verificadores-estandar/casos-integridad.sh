@@ -209,6 +209,15 @@ consumidor dos-versiones 'Estándar: `alma-standard v1.0.0` · tag remoto: `v9.9
 integridad dos-versiones
 esperar dos-versiones falla 'declara dos versiones distintas' "$VERDE"
 
+# Revision 1 · B-2: con dos proyecto-*.md en la raiz no se elige uno, aunque digan lo
+# mismo: se falla y se nombran.
+consumidor dos-proyectos
+cp "$TMP/dos-proyectos/proyecto-caso.md" "$TMP/dos-proyectos/proyecto-aaa.md"
+git -C "$TMP/dos-proyectos" add proyecto-aaa.md
+git -C "$TMP/dos-proyectos" commit -qm 'segundo'
+integridad dos-proyectos
+esperar dos-proyectos falla 'hay 2 archivos proyecto-\*\.md en la raiz: proyecto-aaa\.md proyecto-caso\.md' "$VERDE"
+
 # 11 · un proyecto no se exime diciendo que es el estandar
 consumidor dice-ser-estandar 'Este repositorio **es** el estándar. No ancla a un tag externo.'
 mkdir -p "$TMP/dice-ser-estandar/verificadores-estandar"

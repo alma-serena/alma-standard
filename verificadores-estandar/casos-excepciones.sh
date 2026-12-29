@@ -155,6 +155,18 @@ caso prosa-con-fecha "$HOY" pasa '1 excepcion\(es\)' "$CALLADO" \
   < <(printf '%s\n' '## Excepciones declaradas' '' 'El CI remoto no corre en este repositorio; se revisa a mano.' 'excepcion-revision: 2027-06-30')
 caso prosa-con-dos-fechas "$HOY" falla 'no se puede saber de cual es cada fecha' 'sin fallas' \
   < <(printf '%s\n' '## Excepciones declaradas' '' 'Primera cosa que no se cumple.' 'excepcion-revision: 2027-06-30' 'Segunda cosa.' 'excepcion-revision: 2027-07-31')
+# Revision 1 · B-1: una segunda excepcion escrita con otras palabras no se cuela, y el
+# texto antes de la primera no se ignora callado.
+caso segunda-con-otras-palabras-sin-fecha "$HOY" falla "proyecto-caso\\.md:13 · excepcion sin 'excepcion-revision" 'sin fallas' \
+  < <(printf '%s\n' '## Excepciones declaradas' '' '- **Qué:** una' '- excepcion-revision: 2027-06-30' '- **Qué se exime también:** otra sin fecha')
+caso segunda-con-otras-palabras-con-fecha "$HOY" pasa '2 excepcion\(es\) con fecha de revision vigente' "$CALLADO" \
+  < <(printf '%s\n' '## Excepciones declaradas' '' '- **Qué:** una' '- excepcion-revision: 2027-06-30' '- **Qué se exime también:** otra' '- excepcion-revision: 2027-07-31')
+caso segunda-con-asterisco-y-sangria "$HOY" falla "proyecto-caso\\.md:13 · excepcion sin 'excepcion-revision" 'sin fallas' \
+  < <(printf '%s\n' '## Excepciones declaradas' '' '- **Qué:** una' '- excepcion-revision: 2027-06-30' '  * **que mas:** otra sin fecha')
+caso que-lo-compensa-no-abre "$HOY" pasa '1 excepcion\(es\)' "$CALLADO" \
+  < <(printf '%s\n' '## Excepciones declaradas' '' '- **Qué:** una' '- **Qué lo compensa:** algo.' '- **Queda pendiente:** nada.' '- excepcion-revision: 2027-06-30')
+caso texto-antes-de-la-primera "$HOY" falla 'proyecto-caso\.md:11 · hay texto antes de la primera excepcion' 'sin fallas' \
+  < <(printf '%s\n' '## Excepciones declaradas' '' 'El CI remoto tampoco corre aqui.' '' '- **Qué:** una' '- excepcion-revision: 2027-06-30')
 caso fecha-antes-del-bloque "$HOY" falla 'antes de la primera excepcion' 'sin fallas' \
   < <(printf '%s\n' '## Excepciones declaradas' '' 'excepcion-revision: 2027-06-30' '- **Qué:** la fecha quedo antes del bloque.')
 
@@ -209,6 +221,17 @@ if [ "$codigo" -ne 0 ] && printf '%s\n' "$salida" | grep -q 'fuera de un reposit
   echo "  ok    · nongit (falla: fuera de un repositorio git)"; ok=$((ok+1))
 else
   echo "  FALLA · nongit (codigo=$codigo)"; fallos=$((fallos+1))
+fi
+# Revision 1 · B-2: un segundo proyecto-*.md no tapa una excepcion vencida en el verdadero.
+una 'excepcion-revision: 2026-06-14' | proyecto dos-proyectos
+printf '%s\n' '# proyecto-aaa.md' '' '## Excepciones declaradas' '' '- ninguna' >"$TMP/dos-proyectos/proyecto-aaa.md"
+salida="$(cd "$TMP/dos-proyectos" && PATH="$TMP/bin:$PATH" CASO_HOY="$HOY" "$BASH_BIN" "$EST/verificadores/excepciones.sh" 2>&1)"; codigo=$?
+if [ "$codigo" -ne 0 ] && printf '%s\n' "$salida" | grep -q 'hay 2 archivos proyecto-\*\.md en la raiz: proyecto-aaa\.md proyecto-caso\.md' \
+   && ! printf '%s\n' "$salida" | grep -q 'sin fallas'; then
+  echo "  ok    · dos-proyectos (falla y nombra los dos)"; ok=$((ok+1))
+else
+  echo "  FALLA · dos-proyectos (codigo=$codigo)"; printf '%s\n' "$salida" | sed 's/^/           /'
+  fallos=$((fallos+1))
 fi
 mkdir -p "$TMP/sin-proyecto"; git -C "$TMP/sin-proyecto" init -q
 salida="$(cd "$TMP/sin-proyecto" && PATH="$TMP/bin:$PATH" CASO_HOY="$HOY" "$BASH_BIN" "$EST/verificadores/excepciones.sh" 2>&1)"; codigo=$?
